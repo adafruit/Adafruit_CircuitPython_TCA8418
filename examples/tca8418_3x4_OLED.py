@@ -2,18 +2,24 @@
 #
 # SPDX-License-Identifier: Unlicense
 
+import sys
 import time
 
 import adafruit_displayio_ssd1306
 import board
 import displayio
 import i2cdisplaybus
+import supervisor
 import terminalio
 from adafruit_display_text import label
 
 from adafruit_tca8418 import TCA8418
 
-displayio.release_displays()
+# Release any display and its resources kept from an earlier run.
+if sys.implementation.version[0] < 11:
+    displayio.release_displays()
+elif supervisor.runtime.display:
+    supervisor.runtime.display.deinit()
 
 oled_reset = board.D1
 
@@ -53,6 +59,9 @@ BORDER = 5
 
 #  display setup
 display = adafruit_displayio_ssd1306.SSD1306(display_bus, width=WIDTH, height=HEIGHT)
+# Show the REPL and errors on this display.
+if sys.implementation.version[0] >= 11:
+    supervisor.runtime.display = display
 
 splash = displayio.Group()
 display.root_group = splash
